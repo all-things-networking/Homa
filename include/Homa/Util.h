@@ -21,6 +21,8 @@
 #include <cstdio>
 #include <string>
 
+#include <cstdint>
+
 /// Cast a member of a structure out to the containing structure.
 template <class P, class M>
 P*

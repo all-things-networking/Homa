@@ -57,7 +57,7 @@ struct IpAddress final {
         /// Return a "hash" of the given IpAddress.
         std::size_t operator()(const IpAddress& address) const
         {
-            return std::hash<typeof(addr)>{}(address.addr);
+            return std::hash<std::uint32_t>{}(address.addr);
         }
     };
 

@@ -15,68 +15,32 @@
 # FindDpdk
 # --------
 #
-# Finds the DPDK library (dpdk.org)
+# Finds the DPDK library (dpdk.org) using pkg-config
 #
-# This will define the following variables::
+# Provides the imported target:
+#   Dpdk::Dpdk
 #
-#   Dpdk_FOUND      - True if the system has the DPDK library
-#
-# and the following imported targets::
-#
-#   Dpdk::Dpdk      - The DPDK library
-#
-# Note: This find module is only intended to work with a DPDK library that is
-#       installed in under a common install prefix.
+# Usage:
+#   find_package(Dpdk REQUIRED)
+#   target_link_libraries(my_target PRIVATE Dpdk::Dpdk)
 
-find_path(Dpdk_INCLUDE_DIR rte_config.h
-    PATH_SUFFIXES "dpdk"
-)
-find_library(Dpdk_LIBRARY dpdk)
-find_library(Numa_LIBRARY numa)
-find_library(Dl_LIBRARY dl)
-find_package(Threads REQUIRED)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(DPDK REQUIRED libdpdk)
 
-find_library(DPDK_rte_pmd_mlx4_LIBRARY rte_pmd_mlx4)
-find_library(DPDK_rte_pmd_mlx5_LIBRARY rte_pmd_mlx5)
+# Create an imported INTERFACE target if it doesn't already exist
+if(NOT TARGET Dpdk::Dpdk)
+    add_library(Dpdk::Dpdk INTERFACE IMPORTED)
 
+    set_target_properties(Dpdk::Dpdk PROPERTIES
+        INTERFACE_COMPILE_OPTIONS     "${DPDK_CFLAGS_OTHER}"
+        INTERFACE_INCLUDE_DIRECTORIES "${DPDK_INCLUDE_DIRS}"
+        INTERFACE_LINK_LIBRARIES      "${DPDK_LIBRARIES}"
+    )
+endif()
+
+# Report results back to CMake
 include(FindPackageHandleStandardArgs)
 find_package_handle_standard_args(Dpdk
-    FOUND_VAR Dpdk_FOUND
-    REQUIRED_VARS
-        Dpdk_INCLUDE_DIR
-        Dpdk_LIBRARY
-        Numa_LIBRARY
-        Dl_LIBRARY
+    REQUIRED_VARS DPDK_INCLUDE_DIRS DPDK_LIBRARIES
+    VERSION_VAR   DPDK_VERSION
 )
-
-if(Dpdk_FOUND AND NOT TARGET Dpdk::Dpdk)
-    add_library(Dpdk::Dpdk INTERFACE IMPORTED)
-    set_target_properties(Dpdk::Dpdk PROPERTIES
-        INTERFACE_COMPILE_OPTIONS "-march=native"
-        INTERFACE_INCLUDE_DIRECTORIES "${Dpdk_INCLUDE_DIR}"
-    )
-    target_link_libraries(Dpdk::Dpdk
-        INTERFACE
-            -Wl,--whole-archive
-            ${Dpdk_LIBRARY}
-            -Wl,--no-whole-archive
-            ${Numa_LIBRARY}
-            ${Dl_LIBRARY}
-            Threads::Threads
-    )
-    if (DPDK_rte_pmd_mlx4_LIBRARY)
-        target_link_libraries(Dpdk::Dpdk
-            INTERFACE
-                -lmnl
-                -lmlx4
-                -libverbs
-        )
-    endif()
-    if (DPDK_rte_pmd_mlx5_LIBRARY)
-        target_link_libraries(Dpdk::Dpdk
-            INTERFACE
-                -libverbs
-                -lmlx5
-        )
-    endif()
-endif()

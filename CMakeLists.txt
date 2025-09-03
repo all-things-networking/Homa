@@ -50,6 +50,11 @@ if(NOT googletest_POPULATED)
     )
 endif()
 
+# Suppress false positive in gtest (dummy uninitialized warning)
+if(TARGET gtest)
+  target_compile_options(gtest PRIVATE -Wno-error=maybe-uninitialized)
+endif()
+
 ## PerfUtils ###################################################################
 FetchContent_Declare(
     PerfUtils
