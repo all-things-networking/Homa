@@ -21,6 +21,8 @@
 
 #include <regex>
 
+#include <cstring>
+
 namespace Homa {
 
 namespace {

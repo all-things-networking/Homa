@@ -29,6 +29,8 @@
 #include <locale>
 #include <sstream>
 
+#include <cstdint>
+
 namespace Homa {
 namespace StringUtil {
 
